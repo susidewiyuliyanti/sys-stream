@@ -14,6 +14,7 @@ import {
   TrendingUp,
 } from 'lucide-react';
 import confetti from 'canvas-confetti';
+import blindboxChest from '../../../assets/images/blindbox_mystery_chest_1790831279493.jpg';
 
 interface ClaimHistoryItem {
   id: number;
@@ -517,7 +518,7 @@ export default function BlindboxGamePage() {
             {/* Quick Lock Creator Form */}
             <form
               onSubmit={handleCreateStakingLock}
-              className="bg-slate-950 p-4 rounded-2xl border border-slate-800 space-y-3 w-full lg:w-80 shrink-0"
+              className="bg-slate-950 p-4 sm:p-5 rounded-2xl border border-slate-800 space-y-3 w-full lg:max-w-sm shrink-0"
             >
               <div className="rounded-xl border border-cyan-500/25 bg-cyan-500/5 px-3 py-2.5">
                 <div className="text-[10px] uppercase tracking-wider text-slate-500">{t('Available Balance')}</div>
@@ -528,7 +529,7 @@ export default function BlindboxGamePage() {
                 <label className="block text-[11px] font-bold text-slate-400 uppercase mb-1">
                   Lock Amount
                 </label>
-                <div className="grid grid-cols-4 gap-1.5 mb-2">
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-2">
                   {[minimumLockIdr, 720000, 1000000, 2720000]
                   .filter((amt, index, arr) => arr.indexOf(amt) === index)
                   .filter((amt) => amt <= availableBalance || amt === minimumLockIdr)
@@ -653,9 +654,9 @@ export default function BlindboxGamePage() {
       )}
 
       {/* UNBOXING ARENA */}
-      <div className="grid lg:grid-cols-12 gap-8 items-start">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
         {/* Left: Box Stage & Unboxing Visuals */}
-        <div className="lg:col-span-7 bg-slate-900 border border-slate-800 rounded-3xl p-6 sm:p-8 shadow-2xl flex flex-col items-center justify-center min-h-[480px] relative overflow-hidden">
+        <div className="lg:col-span-7 min-w-0 bg-slate-900 border border-slate-800 rounded-3xl p-4 sm:p-7 shadow-2xl flex flex-col items-center justify-center min-h-[420px] sm:min-h-[480px] relative overflow-hidden">
           <div
             className="absolute w-80 h-80 rounded-full blur-3xl pointer-events-none opacity-20"
             style={{ backgroundColor: selectedBox.accentColor }}
@@ -666,7 +667,7 @@ export default function BlindboxGamePage() {
               <button type="button" aria-label={t('Open Daily Box')} className="relative group cursor-pointer touch-manipulation select-none" style={{ WebkitTapHighlightColor: 'transparent' }} onClick={startDailyUnboxing}>
                 <div className="w-56 h-56 rounded-2xl bg-slate-950/80 border border-slate-700/80 p-2 shadow-2xl transition-transform duration-300 group-hover:scale-105 overflow-hidden flex items-center justify-center">
                   <img
-                    src="/src/assets/images/blindbox_mystery_chest_1790831279493.jpg"
+                    src={blindboxChest}
                     alt={selectedBox.name}
                     referrerPolicy="no-referrer"
                     className="w-full h-full object-cover rounded-xl"
@@ -802,54 +803,8 @@ export default function BlindboxGamePage() {
           )}
         </div>
 
-        {/* Claim History */}
-        <div className="lg:col-span-12 bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl">
-          <div className="flex items-center justify-between gap-3 mb-3">
-            <div>
-              <h2 className="text-sm font-bold text-white">{t('Blind Box Claim History')}</h2>
-              <p className="text-[10px] text-slate-500 mt-1">{t('History of daily rewards. Rewards remain pending until the original lock period ends.')}</p>
-            </div>
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={() => { void refreshClaimHistory(); }}
-                className="p-2 rounded-lg bg-slate-950 border border-slate-800 text-slate-400 hover:text-white transition-colors"
-                aria-label={t('Refresh claim history')}
-              >
-                <RefreshCw className={`w-3.5 h-3.5 ${claimHistoryLoading ? 'animate-spin' : ''}`} />
-              </button>
-              <button
-                type="button"
-                onClick={() => { void handleClaimRewards(); }}
-                disabled={claimingRewards || pendingReward <= 0 || !rewardClaimUnlocked}
-                className="px-3 py-2 rounded-lg bg-emerald-500 text-slate-950 text-[10px] font-bold transition-all disabled:bg-slate-800 disabled:text-slate-500 disabled:border disabled:border-slate-700 disabled:cursor-not-allowed hover:bg-emerald-400"
-              >
-                {claimingRewards ? t('Claiming...') : rewardClaimUnlocked ? t('Claim Rewards') : t('Claim Locked')}
-              </button>
-            </div>
-          </div>
-          <div className="space-y-2 max-h-72 overflow-y-auto pr-1">
-            {claimHistory.length === 0 ? (
-              <div className="rounded-xl border border-slate-800 bg-slate-950 p-4 text-center text-xs text-slate-500">
-                {claimHistoryLoading ? t('Loading claim history...') : t('No Blind Box claims yet.')}
-              </div>
-            ) : claimHistory.map((claim) => (
-              <div key={claim.id} className="rounded-xl border border-slate-800 bg-slate-950 p-3 flex items-center justify-between gap-3">
-                <div className="min-w-0">
-                  <div className="text-xs font-bold text-white">{t('Daily Blind Box Claim')}</div>
-                  <div className="text-[10px] text-slate-500 mt-0.5">{claim.claimDate} · {new Date(claim.claimedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</div>
-                </div>
-                <div className="text-right shrink-0">
-                  <div className="text-sm font-mono font-bold text-emerald-400">+{formatMoney(Number(claim.amount || 0))}</div>
-                  <div className={`text-[9px] ${claim.paidAt ? 'text-emerald-400' : 'text-amber-400'}`}>{claim.paidAt ? t('Claimed') : t('Pending')}</div>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-
         {/* Right: Box Selection & Drop Rates */}
-        <div className="lg:col-span-5 space-y-4">
+        <div className="lg:col-span-5 min-w-0 space-y-4">
           <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl space-y-4">
             <h2 className="text-xs font-bold uppercase tracking-wider text-slate-400">
               Select Mystery Crate Tier
@@ -910,6 +865,54 @@ export default function BlindboxGamePage() {
           </div>
         </div>
       </div>
+
+      {/* Claim history below the responsive game columns. */}
+        {/* Claim History */}
+        <div className="w-full bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl">
+          <div className="flex items-center justify-between gap-3 mb-3">
+            <div>
+              <h2 className="text-sm font-bold text-white">{t('Blind Box Claim History')}</h2>
+              <p className="text-[10px] text-slate-500 mt-1">{t('History of daily rewards. Rewards remain pending until the original lock period ends.')}</p>
+            </div>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => { void refreshClaimHistory(); }}
+                className="p-2 rounded-lg bg-slate-950 border border-slate-800 text-slate-400 hover:text-white transition-colors"
+                aria-label={t('Refresh claim history')}
+              >
+                <RefreshCw className={`w-3.5 h-3.5 ${claimHistoryLoading ? 'animate-spin' : ''}`} />
+              </button>
+              <button
+                type="button"
+                onClick={() => { void handleClaimRewards(); }}
+                disabled={claimingRewards || pendingReward <= 0 || !rewardClaimUnlocked}
+                className="px-3 py-2 rounded-lg bg-emerald-500 text-slate-950 text-[10px] font-bold transition-all disabled:bg-slate-800 disabled:text-slate-500 disabled:border disabled:border-slate-700 disabled:cursor-not-allowed hover:bg-emerald-400"
+              >
+                {claimingRewards ? t('Claiming...') : rewardClaimUnlocked ? t('Claim Rewards') : t('Claim Locked')}
+              </button>
+            </div>
+          </div>
+          <div className="space-y-2 max-h-72 overflow-y-auto pr-1">
+            {claimHistory.length === 0 ? (
+              <div className="rounded-xl border border-slate-800 bg-slate-950 p-4 text-center text-xs text-slate-500">
+                {claimHistoryLoading ? t('Loading claim history...') : t('No Blind Box claims yet.')}
+              </div>
+            ) : claimHistory.map((claim) => (
+              <div key={claim.id} className="rounded-xl border border-slate-800 bg-slate-950 p-3 flex items-center justify-between gap-3">
+                <div className="min-w-0">
+                  <div className="text-xs font-bold text-white">{t('Daily Blind Box Claim')}</div>
+                  <div className="text-[10px] text-slate-500 mt-0.5">{claim.claimDate} · {new Date(claim.claimedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</div>
+                </div>
+                <div className="text-right shrink-0">
+                  <div className="text-sm font-mono font-bold text-emerald-400">+{formatMoney(Number(claim.amount || 0))}</div>
+                  <div className={`text-[9px] ${claim.paidAt ? 'text-emerald-400' : 'text-amber-400'}`}>{claim.paidAt ? t('Claimed') : t('Pending')}</div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+
     </div>
   );
 }
