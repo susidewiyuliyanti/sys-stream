@@ -256,6 +256,10 @@ export default function BlindboxGamePage() {
   const handleCreateStakingLock = (e: React.FormEvent) => {
     e.preventDefault();
     requireAuth(() => {
+      if (lockIdrAmount < minimumLockIdr) {
+        showToast(t('Minimum Lock Required'), `${t('Minimum lock')}: ${minimumLockDisplay}.`, 'error');
+        return;
+      }
       if (lockIdrAmount > availableBalance) {
         showToast(t('Insufficient Balance'), t('Lock amount cannot exceed your Available Balance.'), 'error');
         return;
@@ -530,7 +534,7 @@ export default function BlindboxGamePage() {
                   Lock Amount
                 </label>
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-2">
-                  {[minimumLockIdr, 720000, 1000000, 2720000]
+                  {[minimumLockIdr, 720000, 1000000, 2720000, availableBalance]
                   .filter((amt, index, arr) => arr.indexOf(amt) === index)
                   .filter((amt) => amt <= availableBalance || amt === minimumLockIdr)
                   .map((amt) => (
@@ -601,7 +605,8 @@ export default function BlindboxGamePage() {
 
               <button
                 type="submit"
-                className="w-full py-2.5 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs rounded-xl transition-all shadow-md flex items-center justify-center gap-1.5 cursor-pointer"
+                disabled={availableBalance < minimumLockIdr || lockIdrAmount < minimumLockIdr || lockIdrAmount > availableBalance}
+                className="w-full py-2.5 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs rounded-xl transition-all shadow-md flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
               >
                 <Lock className="w-3.5 h-3.5" />
                 <span>{t('Lock Balance Now')}</span>
@@ -716,7 +721,7 @@ export default function BlindboxGamePage() {
                 }`}
               >
                 <img
-                  src="/src/assets/images/blindbox_mystery_chest_1790831279493.jpg"
+                  src={blindboxChest}
                   alt={t('Unboxing')}
                   referrerPolicy="no-referrer"
                   className="w-full h-full object-cover rounded-xl"
